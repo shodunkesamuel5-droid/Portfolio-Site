@@ -198,166 +198,350 @@ const CHECKLIST = [
 ];
 
 /* ---------- Q&A: one list for the FAQ page and the AI assistant ----------
-   k = how someone might ask it (assistant matching), q = the question shown
-   on the page (leave empty to keep it assistant-only), a = the answer.      */
+ k = how someone might ask it (assistant matching), q = the question shown
+ on the page (leave empty to keep it assistant-only), a = the answer.
+ Source of truth: AI Assistant Knowledge Base, Part 2 (wins on overlap),
+ plus non-overlapping Part 1 entries. Answers are in Samuel's first-person
+ voice: when a visitor asks "you", the assistant answers as Samuel's
+ representation. Never invent prices, timelines, results or availability. */
 const QA = [
-  {id:"who", faq:true, k:["who are you","what do you do","about you","introduce"],
-   q:"Who are you and what do you do?",
-   a:"I'm Samuel Shodunke, a CRM and Automation Specialist and AI Agent Developer. I build CRM systems, sales funnels, follow-up automations, AI chat and voice agents, websites and integrations that turn business processes into reliable, automated systems."},
+{id:"s2-nottechnical", faq:true, k:["not technical","I'm not technical","non-tech","non technical","beginner","simple","easy","explain simply"],
+q:"I'm not technical. Can you still help me?",
+a:"Yes, I can still help you. Describe the problem in plain words and I'll handle the setup and explain how it works. I document what I build, so you understand it and can maintain it."},
 
-  {id:"services", faq:true, k:["services","service","what do you build","what he builds","what do you actually build","offer","crm","funnel","funnels","pipeline","pipelines","workflow","workflows","automation","automations","systems"],
-   q:"What do you actually build?",
-   a:"CRM systems, sales funnels, marketing automations, AI agents and integrations — mostly in GoHighLevel. Day to day that means pipelines, forms, email/SMS sequences, booking and follow-up flows, and connecting the tools a business already uses."},
+{id:"s2-nocrm", faq:true, k:["no crm","don't have a crm","do not have a crm","where do i start","first step","where to begin","new to this","starting from scratch"],
+q:"I don't have a CRM yet. Where do I start?",
+a:"The best first step is a short conversation about how enquiries reach you today. I then map the workflow and recommend a simple setup, usually a CRM with a sales pipeline, a booking calendar and automatic follow-up."},
 
-  {id:"pricing", faq:true, k:["price","pricing","cost","costs","how much","rate","budget","quote","charge","fees"],
-   q:"How much does it cost?",
-   a:"There's no fixed price list — every build is scoped, so cost depends on how much is being built. The quickest way to a real number is a free 30-minute call: pick a time on {{cal}}, or write to {{email}}. I won't guess a figure."},
+{id:"s2-otherm", faq:false, k:["already use another crm","existing crm","hubspot","salesforce","other tool","keep my crm","switch from","move away from"],
+q:"I already use another CRM or tool. Can you work with it?",
+a:"Yes, often. I connect tools using Make, Zapier, n8n and webhooks, so you can often keep what already works. Whether moving to GoHighLevel makes sense depends on your setup. Send a short note about what you use and I'll advise."},
 
-  {id:"available", faq:true, k:["available","availability","free","start date","when can","open to work","capacity"],
-   q:"Are you available right now?",
-   a:"Yes — I'm open to remote projects at the moment. The soonest start date depends on what's already booked in, so the quickest way to know is to book a call on {{cal}} — that shows the next free times."},
+{id:"s2-migrate", faq:false, k:["migrate","migration","move my data","move data","import contacts","transfer contacts","move contacts"],
+q:"Can you move my data from another CRM?",
+a:"Yes, I can discuss moving your contacts and pipelines into GoHighLevel. The details depend on the system you use today, so tell me which one and I'll confirm what's involved."},
 
-  {id:"book", faq:true, k:["book","booking","book a call","call","calls","meeting","appointment","schedule","calendar","consultation"],
-   q:"How do we start — can I book a call?",
-   a:"Yes — pick any slot that suits you on {{cal}}. It's 30 minutes, free, and you'll get a confirmation by email. Prefer to write first? {{email}}. Prefer WhatsApp? {{wa}}."},
+{id:"s2-mustghl", faq:false, k:["do i have to use gohighlevel","must i use gohighlevel","must i use ghl","only gohighlevel","platform required"],
+q:"Do I have to use GoHighLevel?",
+a:"GoHighLevel is my main platform and most of my work is built on it. For other tools I use Make, Zapier and n8n to connect them. If you're not sure what you need, I can recommend a setup."},
 
-  {id:"timeline", faq:false, k:["how long","timeline","deadline","days","weeks","delivery","turnaround","how quickly","fast"],
-   q:"",
-   a:"It depends on scope — one funnel is a very different job from a full CRM plus AI agents. You'll get a real timeline once Samuel knows what's needed, usually right after the first call — book it on {{cal}}. He won't invent one."},
+{id:"s2-connect", faq:false, k:["connect google sheets","connect calendly","connect stripe","connect whatsapp","connect my tools","connect zapier","connect make","integrate my tools","integrate stripe","integrate whatsapp"],
+q:"Can you connect tools like Google Sheets, Calendly, Stripe or WhatsApp?",
+a:"Yes. I connect apps through Make, Zapier, n8n, webhooks and APIs. Whether a particular tool can be connected depends on that tool, so tell me which ones and I'll confirm."},
 
-  {id:"tools", faq:true, k:["tools","tool","stack","platform","software","gohighlevel","ghl","make","zapier","n8n","stripe","webhook","api"],
-   q:"What tools do you work with?",
-   a:"GoHighLevel is the main platform. Around it: Make.com, Zapier, n8n, webhooks and APIs, Stripe for payments, Google Drive, OpenAI Whisper, JSON2Video and Metricool in content automations, plus Lovable and custom HTML/CSS for landing pages."},
+{id:"s2-fixghlmake", faq:false, k:["fix my gohighlevel","fix my ghl","gohighlevel and make","ghl and make","integrate gohighlevel with make","connect gohighlevel to make","fix gohighlevel","repair my ghl","ghl not working"],
+q:"Can you help me fix my GoHighLevel and integrate it with Make?",
+a:"Yes — that's regular work for me. I fix broken GoHighLevel setups (workflows, pipelines, forms and calendars) and integrate GoHighLevel with Make, Zapier, n8n and webhooks so data moves between your apps automatically. Tell me what's broken or what you want connected, or book a call and I'll scope it: {{cal}}"},
 
-  {id:"ai", faq:true, k:["ai","chatbot","chat agent","voice","conversational","assistant","bot","agents"],
-   q:"Do you build AI agents?",
-   a:"Yes — conversational and voice AI: lead qualification, customer support, appointment booking, call routing and follow-up. Recent builds include an HVAC lead-qualification agent that books appointments, and a website chat agent that answers FAQs and hands off to a person when it should."},
+{id:"s2-bigco", faq:false, k:["only for big companies","big company","small business","startup","solo business","too small","company size"],
+q:"Is this only for big companies?",
+a:"No. I build for owner-led small businesses, coaches, clinics and service companies that get enquiries but lose some to slow or missed follow-up."},
 
-  {id:"experience", faq:true, k:["experience","years","background","cv","resume","education","degree","university","studied"],
-   q:"How long have you been doing this?",
-   a:"About four years of remote experience, working as a freelance CRM and automation specialist since 2022. I studied Computer Science at the University of Ibadan and graduated with a B.Sc. in 2023. The {{cv}} is on this site."},
+{id:"s2-speedreply", faq:false, k:["how fast can my leads get a reply","how fast leads reply","response time","reply within seconds","instant reply","speed to lead","speed-to-lead"],
+q:"How fast can my leads get a reply?",
+a:"Automated replies can go out within seconds of an enquiry. The exact timing and message are set up around your business."},
 
-  {id:"location", faq:false, k:["where","located","location","based","country","timezone","nigeria","lagos","remote","languages"],
-   q:"",
-   a:"Lagos, Nigeria — remote for clients anywhere, working in WAT. I work in English, and this site and I also speak French and Spanish."},
+{id:"s2-missedcall", faq:false, k:["missed call","missed calls","text back","text-back","unanswered call","voicemail","missed-call"],
+q:"What is missed-call text-back?",
+a:"If a call goes unanswered, the system automatically texts the caller so they get a reply straight away, and the conversation lands in your CRM so you can follow up."},
 
-  {id:"contact", faq:false, k:["contact","email","mail","whatsapp","phone","number","reach"],
-   q:"",
-   a:"Email: {{email}} · {{wa}} · phone +234 708 311 4946. There's also the {{contact}} page with a short form."},
+{id:"s2-followupchannels", faq:false, k:["follow-up by text and email","follow up by sms","text and email follow up","send sms and email","follow up over text","follow up by email"],
+q:"Can follow-up go out by text and email?",
+a:"Yes. Automations can send SMS and email, and an AI chat assistant can answer replies. Consent and opt-outs matter, and I build opt-out handling into follow-up."},
 
-  {id:"work", faq:false, k:["projects","project","portfolio","examples","case study","builds","build","samples","reviews","testimonials","clients","your work"],
-   q:"",
-   a:"There are 13 real projects and a full case study: an HVAC lead-qualification agent, a dermatology clinic booking page, an eye clinic site, a roofing site and a coaching onboarding system among them. All of it is on the {{projects}} page, with six Upwork reviews on the home page."},
+{id:"s2-stopspam", faq:false, k:["keep getting messages","stop messaging","spam my customers","unsubscribe","opt out","opt-out","stop conditions","keep messaging after"],
+q:"Will people keep getting messages after they reply or book?",
+a:"No. Each workflow is built with stop conditions, so it stops when the person replies, books or opts out."},
 
-  {id:"process", faq:true, k:["process","how does it work","how do you work","steps","get started","getting started","begin"],
-   q:"What does working together look like?",
-   a:"Usually: a short call to understand the problem, then a written plan and scope, build in stages, testing, and handover with documentation. You see it working before anything goes live."},
+{id:"s2-noshow", faq:false, k:["no-shows","no shows","no-show","leads who go quiet","go quiet","nurture sequence","reschedule message","chase no-shows"],
+q:"Can it follow up with no-shows and leads who go quiet?",
+a:"Yes. A workflow can send a friendly reschedule message to no-shows and a short nurture sequence to leads who have not booked, then stop when they respond."},
 
-  {id:"industries", faq:false, k:["industries","industry","niche","niches","who do you work with","clinics","contractors","home services","coaching","agencies"],
-   q:"",
-   a:"Mainly service businesses: clinics and healthcare, contractors and home services, coaching and agencies. The pattern is the same each time — leads come in, get qualified, booked and followed up without anyone having to remember to do it."},
+{id:"s2-reviewsauto", faq:false, k:["ask customers for reviews","ask for reviews","review request","google reviews","get reviews automatically"],
+q:"Can it ask my customers for reviews?",
+a:"Yes. A review request can be sent automatically after an appointment or job is completed."},
 
-  {id:"support", faq:true, k:["support","maintenance","after launch","documentation","handover","fix","fixes","changes","updates"],
-   q:"Can you fix or take over an existing GoHighLevel account?",
-   a:"Yes. Several of my reviews come from exactly that — troubleshooting broken workflows and making sure everything is tested and working before handover. Every build is documented, and ongoing support is agreed per project."},
+{id:"s2-leadrecord", faq:false, k:["what happens to each lead","lead in my crm","each lead becomes","lead stages","where every lead stands","track every lead"],
+q:"What happens to each lead in my CRM?",
+a:"Each enquiry becomes a contact with its source, tags and a place in your sales pipeline, so you can see where every lead stands."},
 
-  {id:"audit", faq:false, k:["free call","free audit","audit","is the call free","cost of the call","charges for the call","consultation free"],
-   q:"",
-   a:"Yes. The first call is free and it runs 30 minutes — book a slot on {{cal}}. If you'd rather not talk yet, send a short brief from the {{contact}} page and you'll get a reply with the next steps."},
+{id:"s2-editlater", faq:false, k:["change the automations myself","edit workflows myself","update automation later","change later","maintain it myself","handover"],
+q:"Can I change the automations myself later?",
+a:"Yes. GoHighLevel workflows can be edited inside your account, and I document what I build so you can understand it. Whether changes are included or charged separately is something I'll confirm with you."},
 
-  {id:"reply", faq:false, k:["how fast do you reply","reply time","respond","response time","how soon","when will you reply","hear back"],
-   q:"",
-   a:"Samuel replies as soon as he can. Booking a call on {{cal}} is faster than waiting on an email — you can see his free slots straight away."},
+{id:"s2-robot", faq:false, k:["sound like a robot","robot voice","human sounding","natural tone","does ai sound robotic"],
+q:"Will the AI sound like a robot?",
+a:"No. I set the assistant up with a friendly, natural and concise tone, working from approved information about your business, asking one question at a time. I test it before it goes live."},
 
-  {id:"ownership", faq:false, k:["do i own","ownership","who owns","own the system","own the account","copyright","source"],
-   q:"",
-   a:"Samuel will explain ownership clearly before any work begins rather than have me guess at it. Easiest is to ask on the call — {{cal}} — or write to {{email}}."},
+{id:"s2-handoff", faq:false, k:["pass a call to me","pass chat to me","handoff","hand off to a person","transfer to a human","escalate to me"],
+q:"Can the AI pass a call or chat to me?",
+a:"Yes. Handoff rules can send urgent or unclear situations to a person, tag the conversation and notify your team."},
 
-  {id:"deposit", faq:false, k:["deposit","payment terms","how do i pay","payment method","invoice","pay upfront","installment","instalment"],
-   q:"",
-   a:"Payment terms come with the quote, in writing, before anything starts. To get a quote, book a call on {{cal}} or send a brief from the {{contact}} page."},
+{id:"s2-afterhours", faq:false, k:["outside business hours","after hours","24/7","24 7","at night","on weekends","always on","out of hours"],
+q:"Does the AI work outside business hours?",
+a:"Yes. AI chat and voice agents can answer after hours, qualify the enquiry and book appointments for you."},
 
-  {id:"ghlcost", faq:false, k:["do i pay for gohighlevel","who pays for gohighlevel","ghl subscription","software cost","licence","license"],
-   q:"",
-   a:"GoHighLevel is a separate subscription from the work itself. What the project needs — and whose account it should sit under — is confirmed on the call: {{cal}}."},
+{id:"s2-learn", faq:false, k:["how does the ai learn","learn about my business","train the ai","knowledge base","what information does it need"],
+q:"How does the AI learn about my business?",
+a:"It works from a written knowledge base of approved answers, such as your services, hours and common questions, built from the details you provide during onboarding."},
 
-  {id:"sms", faq:false, k:["sms registration","messaging compliance","a2p","10dlc","sms rules","text message compliance"],
-   q:"",
-   a:"Messaging rules and registration depend on the country and the business, so this is one to go through properly rather than have me guess. {{cal}} shows the next free slot."},
+{id:"s2-transcripts", faq:false, k:["read what the ai said","conversations saved","transcripts","read chats","chat logs","see ai conversations"],
+q:"Can I read what the AI said to my customers?",
+a:"Yes. Conversations are saved against the contact in your CRM, so you can read them."},
 
-  {id:"agency", faq:false, k:["agency","white label","white-label","reseller","saas","sub-accounts","for my clients"],
-   q:"",
-   a:"That depends on the project — worth asking directly. A short call on {{cal}} covers it, and the white-label case study on the {{projects}} page shows the kind of build that would involve."},
+{id:"s2-ailang", faq:false, k:["can the ai speak other languages","ai in spanish","ai in french","multilingual ai","ai language support","translate chats"],
+q:"Can the AI speak other languages?",
+a:"Language support depends on the platform and setup. I can confirm which languages work for your case."},
 
-  {id:"bot", faq:false, k:["are you a bot","are you real","are you human","real person","robot"],
-   q:"",
-   a:"I'm an automated assistant built into this site — not Samuel, and not a live chat. I answer only from information on this site, and anything I miss is better sent straight to {{email}}."},
+{id:"s2-aiquotes", faq:false, k:["ai give quotes","ai take payments","ai quote prices","price in chat","checkout by ai","ai payments"],
+q:"Can the AI give quotes or take payments?",
+a:"I don't set the AI up to give prices. It is usually set up to answer approved questions, qualify the lead and book a time. I can tell you what is possible for your case."},
 
-  {id:"ghl-pipeline", faq:false, k:["pipeline setup","pipeline stages","crm pipeline","sales pipeline","opportunity stages","move opportunities"],
- q:"",
- a:"Pipelines are set up around how the business actually sells — stages that match the real process rather than a generic template, automatic movement on actions like booking or form submission, and clear next-step actions at each stage. The coaching onboarding and white-label case studies on the {{projects}} page show examples."},
+{id:"s2-designweb", faq:false, k:["design the website","only connect things","build a website","build landing pages","landing page build","website design"],
+q:"Do you design the website, or only connect things?",
+a:"I build landing pages, funnels and websites — for example for a dermatology clinic, an eye-care clinic, a roofing company and a contractor. Design details can be discussed on a call."},
 
-{id:"ghl-workflows", faq:false, k:["workflow","workflows","automation setup","build a workflow","workflow automation","triggers and actions"],
- q:"",
- a:"Workflows are built with proper triggers, timed delays and conditional branching — the email follow-up build on the {{projects}} page uses reply-based paths with separate follow-up or alert routes depending on what the contact does. Each one is tested before handover."},
+{id:"s2-copy", faq:false, k:["write the copy","copywriting","provide images","provide a logo","images and logo","branding help"],
+q:"Do you write the copy and provide images or a logo?",
+a:"I'll confirm what you should provide and what I can help with. Please ask me directly, or send a short brief."},
 
-{id:"ghl-speedtolead", faq:false, k:["speed to lead","speed-to-lead","instant follow up","follow up immediately","lead response time","new lead notification"],
- q:"",
- a:"Speed-to-lead is one of the core patterns: a new lead gets an immediate email/SMS and an internal notification so nobody has to watch the inbox. The {{leak}} checklist on this site walks through the 12 checks for where follow-up usually leaks."},
+{id:"s2-mobileweb", faq:false, k:["work on phones","mobile friendly","responsive website","phone website","tablet"],
+q:"Will my website work on phones?",
+a:"Yes. Websites I build are meant to work on phones as well as computers, and pages are checked before handover. I can confirm for your project."},
 
-{id:"ghl-email-sms", faq:false, k:["email sequence","sms sequence","email follow up","text message follow up","drip campaign","nurture sequence","email automation"],
- q:"",
- a:"Email and SMS follow-up sequences use timed delays and conditional logic — contacts are checked against conditions after a wait, then routed to the next message or an internal alert. The conditional nurturing workflow on the {{projects}} page is a worked example."},
+{id:"s2-formcrm", faq:false, k:["website form feed into crm","form to crm","form into gohighlevel","lead capture form","chat widget to crm","forms create contacts"],
+q:"Can my website form feed into my CRM?",
+a:"Yes. Forms and chat widgets can create or update the contact, tag where it came from and start the follow-up automatically."},
 
-{id:"ghl-calendar", faq:false, k:["booking calendar","calendar booking","appointment booking","event type","round robin","scheduling link"],
- q:"",
- a:"Booking calendars are set up with the right event types, durations and availability — the dermatology clinic page on the {{projects}} page embeds one directly in the offer page so consultations can be booked without leaving it."},
+{id:"s2-hosting", faq:false, k:["who hosts my website","hosting arrangements","domain setup","host my site","dns help"],
+q:"Who hosts my website and domain?",
+a:"Hosting and domain arrangements depend on the project. I'll explain the options before you decide."},
 
-{id:"ghl-forms", faq:false, k:["popup form","lead form","form setup","multi-step form","survey form","form fields"],
- q:"",
- a:"Forms are built to collect only what's needed for the next step — name, contact details, and qualifying answers — and wired into the workflow so the lead is contacted quickly. The dermatology page shows a popup form opened from the offer buttons."},
+{id:"s2-seo", faq:false, k:["rank on google","google ranking","seo help","search traffic","help my website rank"],
+q:"Can you help my website rank on Google?",
+a:"SEO is not something I can promise. Please ask me directly what I can do for your project."},
 
-{id:"ghl-funnels", faq:false, k:["funnel build","funnel page","landing page","sales funnel","funnel steps","offer page"],
- q:"",
- a:"Funnel and landing pages are built with a clear offer, a single call-to-action and the capture/booking step built in — see the dermatology offer page and the roofing and eye-care clinic sites on the {{projects}} page."},
+{id:"s2-datasafe", faq:false, k:["customers data safe","data safe","security of my data","keep data separate","privacy of customer data"],
+q:"Is my customers' data safe?",
+a:"Your data lives in your own CRM account, and each customer account is kept separate. I work with the access needed for the job. For specifics, I can walk you through my approach."},
 
-{id:"ghl-conversation-ai", faq:false, k:["conversation ai","chat widget","ai chat","website chat","chatbot setup","ai reply"],
- q:"",
- a:"Conversation AI is configured to answer from the business's own information, qualify leads, and hand off to a person when it should. The HVAC lead-qualification agent and the website FAQ agent on the {{projects}} page are real examples currently in use."},
+{id:"s2-passwords", faq:false, k:["need my passwords","your passwords","share passwords","login credentials","access to my account"],
+q:"Will you need my passwords?",
+a:"Please don't share passwords in chat. I'll explain how I get the access I need when you speak with me."},
 
-{id:"ghl-voice-ai", faq:false, k:["voice ai","ai voice","voice agent","ai phone","call answering","ai receptionist"],
- q:"",
- a:"Voice AI handles calls like failed leads: it greets the caller, qualifies the enquiry, books the appointment and follows up. That pattern is part of the AI builds documented on the {{projects}} page."},
+{id:"s2-nda", faq:false, k:["sign an nda","sign a nda","non-disclosure","confidentiality agreement"],
+q:"Do you sign an NDA?",
+a:"I'll confirm this with you directly before work starts."},
 
-{id:"ghl-missed-call", faq:false, k:["missed call","missed calls","text back","call text back","auto text","no answer"],
- q:"",
- a:"Missed calls get an automatic text back with a booking link, so a missed call becomes a booked appointment instead of a lost lead. It's one of the follow-up patterns covered in the {{leak}} checklist."},
+{id:"s2-legaltext", faq:false, k:["legal to text","text customers automatically legally","messaging compliance","sms compliance","a2p","tcpa","consent rules"],
+q:"Is it legal to text my customers automatically?",
+a:"Messaging rules vary by country and by business. Consent and opt-outs matter, and in some places business messaging numbers must be registered. I build opt-out handling into follow-up, but I'm not a lawyer, so check the rules that apply to you."},
 
-{id:"ghl-reviews", faq:false, k:["review request","google reviews","reputation","review automation","ask for review"],
- q:"",
- a:"Reviews are requested automatically at the right moment — after a completed job — with the request timed into the workflow rather than left to someone's memory. Review requests are part of the follow-up patterns on this site's {{leak}} checklist."},
+{id:"s2-gdpr", faq:false, k:["gdpr","privacy laws","ccpa","data protection law","comply with privacy"],
+q:"Do you comply with GDPR and other privacy laws?",
+a:"I can't make legal claims here. Please ask me directly about the privacy rules that apply to your business."},
 
-{id:"ghl-reminders", faq:false, k:["appointment reminder","reminder email","reminder sms","no-show","reduce no shows","booking reminder"],
- q:"",
- a:"Appointment reminders are sent automatically before the booking, with the follow-up sequence continuing afterwards if the appointment doesn't happen. The exact timing is agreed per project — book a call on {{cal}} to scope it."},
+{id:"s2-timezone", faq:false, k:["what time zone","timezone","time zone","lagos time","when can we talk","west africa time"],
+q:"What time zone are you in, and when can we talk?",
+a:"I'm in Lagos, Nigeria (West Africa Time, UTC+1). You can pick a slot on the Contact page, or send a message and I'll reply with times."},
 
-{id:"ghl-onboarding", faq:false, k:["client onboarding","onboarding system","new client setup","welcome sequence","intake"],
- q:"",
- a:"Client onboarding systems automate the first steps — forms, welcome messages, internal notifications and pipeline creation — so a new client is set up consistently every time. The coaching onboarding system on the {{projects}} page is a documented example."},
+{id:"s2-speakdirect", faq:true, k:["speak to you directly","speak to samuel","talk to samuel","call you","contact you directly","your whatsapp","your email"],
+q:"Can I speak to Samuel directly?",
+a:"Of course. Book a time on the Contact page, message me on WhatsApp at +234 708 311 4946, or email me at shodunkesamuel4@gmail.com."},
 
-{id:"ghl-snapshot-setup", faq:false, k:["snapshot","snapshot setup","replicate setup","copy setup","template setup","clone system"],
- q:"",
- a:"A snapshot is a saved copy of a setup — pipelines, workflows, forms and settings — that can be applied to another account to replicate it quickly. Whether that suits a project is confirmed on the call: {{cal}}."},
+{id:"s2-onetime", faq:false, k:["one-time project","monthly arrangement","retainer","ongoing arrangement","one time or monthly"],
+q:"Is it a one-time project or a monthly arrangement?",
+a:"I'll explain the options when we speak. It depends on what you need."},
 
-{id:"ghl-fix-workflows", faq:false, k:["fix my workflow","workflow broken","automation not working","troubleshoot workflow","workflow errors","stuck automation"],
- q:"",
- a:"Yes — fixing is a regular part of the work. Broken workflows are troubleshot, tested, and confirmed working before handover; several client reviews on this site describe exactly that. Send the details via the {{contact}} page or book a call on {{cal}}."},
+{id:"s2-guarantee", faq:false, k:["offer guarantees","guarantees or refunds","refund policy","money back","warranty"],
+q:"Do you offer guarantees or refunds?",
+a:"I can't promise guarantees or refund terms here. I'll confirm my terms in writing before work starts."},
 
-{id:"greet", faq:false, k:["hi","hello","hey","good morning","good afternoon","good evening"],
-   q:"",
-   a:"Hello! Ask me about Samuel's services, tools, pricing, timelines or how to start — or book a call straight away on {{cal}}."},
+{id:"s2-contract", faq:false, k:["will there be a contract","contract before","sign a contract","agreement terms"],
+q:"Will there be a contract?",
+a:"I'll confirm how agreements are handled before work starts."},
 
-  {id:"thanks", faq:false, k:["thanks","thank you","appreciate","cheers"],
-   q:"",
-   a:"Happy to help. If you'd rather talk to Samuel himself, {{email}} reaches him directly."}
+{id:"s2-startrightaway", faq:false, k:["start right away","start immediately","how soon can you start","start date","rush job","urgent start"],
+q:"Can you start right away?",
+a:"Availability changes. Please send a short brief or book a time and I'll tell you when I can start."},
+
+{id:"s2-unhappy", faq:false, k:["not happy with the result","revisions","dissatisfied","what if i don't like it","complaint about work"],
+q:"What if I'm not happy with the result?",
+a:"I don't want to guess about this ahead of time. I'll explain how revisions and changes are handled before you commit."},
+
+{id:"s2-results", faq:false, k:["what results can i expect","expected results","roi","will it work","outcome expectations"],
+q:"What results can I expect?",
+a:"I don't promise specific numbers, because results depend on your business. The aim is that no enquiry goes unanswered and you can see every lead and booking in one place. Useful things to track are reply time, booked appointments and missed leads."},
+
+{id:"s2-moreleads", faq:false, k:["get me more leads","more leads","grow leads","bring customers","advertising help","ads help"],
+q:"Will this get me more leads?",
+a:"Automation helps you keep and book more of the enquiries you already get. For creating new leads through advertising, please ask me directly what I can do."},
+
+{id:"s2-realprojects", faq:false, k:["projects real client work","are projects real","portfolio real","genuine work","fake projects","demo projects"],
+q:"Are the projects on your site real client work?",
+a:"The Projects page shows builds with video walkthroughs, and the white-label case study is clearly labelled as a portfolio simulation. For details on any specific project, please ask me."},
+
+{id:"s2-closestproject", faq:false, k:["closest to my business","similar project","example for my industry","relevant example","project like mine"],
+q:"Which project is closest to my business?",
+a:"Tell me your business type and I'll point you to the closest example. My site has examples for home services (HVAC and roofing), clinics, contractors and coaching."},
+
+{id:"s2-pastclient", faq:false, k:["talk to a past client","past client reference","speak to a client","client reference call"],
+q:"Can I talk to a past client?",
+a:"I can't arrange that myself here. I can tell you what is possible."},
+
+{id:"s2-reviewsask", faq:false, k:["read client reviews","where are reviews","upwork reviews","client testimonials","your reviews"],
+q:"Where can I read client reviews?",
+a:"On my home page, where my Upwork reviews are shown word for word."},
+
+{id:"s2-botidentity", faq:false, k:["are you a real person","are you a bot","who am i talking to","are you samuel","you a robot","am i talking to a bot"],
+q:"Are you a real person or a bot?",
+a:"I'm Samuel's AI assistant, built to represent him here and not Samuel himself live in chat. I answer his approved questions, and I can pass your message to him or help you book a time."},
+
+{id:"s2-human", faq:false, k:["speak to a human","talk to a person","real person please","connect me to samuel","talk to someone real"],
+q:"Can I speak to a human?",
+a:"Yes. I can take your name and contact details so Samuel can reply personally, or you can book a call on the Contact page or message him on WhatsApp."},
+
+{id:"s2-customapp", faq:false, k:["custom apps","custom software","build an app","mobile app development","custom development"],
+q:"Do you build custom apps or software?",
+a:"My focus is CRM, automation, AI agents and websites. For custom software, please ask me directly what is possible."},
+
+{id:"s2-training", faq:false, k:["offer training","offer courses","teach me","mentor me","training courses","learn gohighlevel"],
+q:"Do you offer training or courses?",
+a:"I don't have information on that here. I can pass your question to Samuel."},
+
+{id:"p1-who", faq:true, k:["who are you and what do you do","what do you do","introduce yourself","about samuel","tell me about yourself"],
+q:"Who are you and what do you do?",
+a:"I'm Samuel Shodunke, a CRM and Automation Specialist and AI Agent Developer. I build CRM systems, sales funnels, follow-up automations, AI chat and voice agents, websites and integrations that turn business processes into reliable, automated systems."},
+
+{id:"p1-based", faq:false, k:["where are you based","based in lagos","work remotely","remote work","where is samuel located"],
+q:"Where are you based, and do you work remotely?",
+a:"I'm based in Lagos, Nigeria, and I work remotely with clients."},
+
+{id:"p1-experience", faq:false, k:["how long have you been doing this","years of experience","background","education","studied","university of ibadan","computer science degree"],
+q:"How long have you been doing this?",
+a:"About four years of remote experience. I've worked as a freelance CRM and automation specialist since 2022. I studied Computer Science at the University of Ibadan and graduated with a B.Sc. in 2023."},
+
+{id:"p1-languages", faq:false, k:["what languages do you work in","languages do you speak","do you speak french","do you speak spanish","do you speak german","speak german","conversational french","your languages"],
+q:"Which languages can you work in?",
+a:"English is my working language, and I can also hold a conversation with you in French, German or Spanish."},
+
+{id:"p1-services", faq:true, k:["what services do you offer","your services","services offered","what do you offer"],
+q:"What services do you offer?",
+a:"CRM setup with pipelines, forms and tags; automated email and SMS follow-up; sales funnels and landing pages; websites; AI chat and voice agents; client onboarding systems; and integrations between your tools."},
+
+{id:"p1-tools", faq:false, k:["which tools do you use","your tools","tools you use","mainly gohighlevel","what platforms","your stack"],
+q:"Which tools do you use?",
+a:"Mainly GoHighLevel (HighLevel), plus Make.com, Zapier, n8n, webhooks, APIs and databases to keep customer data in sync."},
+
+{id:"p1-websitebuild", faq:false, k:["build a website or landing page","landing pages for clinics","roofing company website","contractor website","eye care website"],
+q:"Can you build a website or landing page?",
+a:"Yes. My portfolio includes landing pages and websites for a dermatology clinic, an eye-care clinic, a roofing company and a contractor, with call buttons, forms and booking calendars."},
+
+{id:"p1-connecttools", faq:false, k:["connect my tools together","without copy and pasting","tools talk to each other","sync my apps","sync data between apps"],
+q:"Can you connect my tools together?",
+a:"Yes. I use Make, Zapier, n8n and webhooks so information moves between your apps without copying and pasting."},
+
+{id:"p1-aianswer", faq:false, k:["set up ai to answer my calls","ai to answer messages","answer calls for me","answer messages automatically","ai receptionist setup"],
+q:"Can you set up AI to answer my calls or messages?",
+a:"Yes. I set up conversational AI for chat and text and voice AI for phone calls. They answer approved questions, qualify leads, book appointments and update the CRM, and hand over to a person when needed."},
+
+{id:"p1-voicevsconv", faq:false, k:["difference between voice ai and conversation ai","voice ai vs conversation ai","voice ai or chat ai","difference between voice and chat"],
+q:"What is the difference between Voice AI and Conversation AI?",
+a:"Voice AI answers phone calls in real time, one question at a time, which is useful for missed calls and urgent requests. Conversation AI handles web chat, text messages and supported messaging channels, and can pause, reply later and send links. Both can update the same CRM contact record."},
+
+{id:"p1-fixsetup", faq:false, k:["fix a setup i already have","improve my existing setup","fix my current system","take over my setup","my gohighlevel is a mess"],
+q:"Can you fix or improve a setup I already have?",
+a:"Yes, in many cases. The best next step is to send a short note describing what you have and what isn't working, and I'll advise."},
+
+{id:"p1-agency", faq:false, k:["work with agencies","white-label systems","white label saas","build for my clients","agency work"],
+q:"Do you work with agencies or build white-label systems?",
+a:"I've written a case study on a white-label SaaS CRM built on GoHighLevel. It is a self-directed portfolio simulation, not client work. For agency or white-label projects, please contact me directly."},
+
+{id:"p1-industries", faq:true, k:["industries you work with","which industries","my kind of business","do you work with my industry","who do you work with","niches you serve"],
+q:"Does Samuel work with my kind of business?",
+a:"I build for owner-led businesses in these industries: real estate; coaches and consultants; home services (plumbing, roofing, HVAC, electrical, cleaning and landscaping); dentists and clinics; med spas and skin clinics; eye care; contractors and construction; law and professional services; fitness and wellness; insurance and finance; solar and energy; and salons and barbershops. If your industry isn't listed, book a call and I'll tell you honestly whether I can help: {{cal}}"},
+
+{id:"p1-examples", faq:false, k:["see examples of your work","show me examples","can i see your work","portfolio page"],
+q:"Can I see examples of Samuel's work?",
+a:"Yes. The Projects page at samuelshodunke.com shows automation workflows, AI agents and websites, many with videos. There are also Upwork client reviews on my home page."},
+
+{id:"p1-processstart", faq:false, k:["how does a project start","project start","how to begin a project","first step with you"],
+q:"How does a project start?",
+a:"It starts with a short conversation or a written brief about what is slowing your business down. I map the workflow first, then build, test every automation before it goes live, and document it so you can maintain it."},
+
+{id:"p1-needfromyou", faq:false, k:["what do you need from me","information you need","what access do you need","brief requirements"],
+q:"What do you need from me?",
+a:"A description of your business, where leads come from, what happens to them today, and access to the tools involved. I'll confirm the exact list after our first conversation."},
+
+{id:"p1-understand", faq:false, k:["will i understand how it works","explain how it works afterwards","documented so i understand","maintain it myself afterwards"],
+q:"Will I understand how it works afterwards?",
+a:"Yes. I document the processes so clients understand and can maintain their systems, and I keep clients informed while I work."},
+
+{id:"p1-ownership", faq:false, k:["do i own what you build","ownership of the system","who owns the crm","own my data and system"],
+q:"Do I own what Samuel builds?",
+a:"I don't want to guess about ownership. I'll explain this clearly before work begins."},
+
+{id:"p1-support", faq:false, k:["support after launch","after launch support","ongoing support","support options"],
+q:"Do you offer support after launch?",
+a:"Yes, I can advise on support options after launch. Ask me on a call and I'll explain what's available for your project: {{cal}}"},
+
+{id:"p1-pricing", faq:true, k:["how much do you charge","your pricing","cost of your services","how much does it cost","price list"],
+q:"How much does Samuel charge?",
+a:"Pricing depends on what you need. Send a short brief or book a call, and I'll give you a quote. I won't guess a figure here."},
+
+{id:"p1-timeline", faq:false, k:["how long does a typical project take","typical project timeline","project duration","how long will it take"],
+q:"How long does a typical project take?",
+a:"It depends on the size of the project. I can give you a realistic timeline after hearing what you need."},
+
+{id:"p1-deposit", faq:false, k:["take a deposit","deposit required","how do i pay you","payment terms","pay upfront"],
+q:"Do you take a deposit, and how do I pay?",
+a:"I'll explain payment terms when I send you a quote, in writing, before anything starts."},
+
+{id:"p1-ghlpay", faq:false, k:["pay for gohighlevel myself","ghl subscription cost","gohighlevel subscription separate","who pays for ghl"],
+q:"Do I pay for GoHighLevel myself?",
+a:"GoHighLevel is a separate subscription. I can explain what you would need during our first conversation."},
+
+{id:"p1-freecall", faq:false, k:["free call","free audit","free consultation","free discovery call","audit of my setup"],
+q:"Is there a free call or a free audit?",
+a:"Yes — you can book a free 30-minute call, or send a short brief through the Contact page and I'll reply with next steps."},
+
+{id:"p1-aimistakes", faq:false, k:["will the ai make mistakes","ai can't answer","if ai doesn't know","ai makes mistakes","ai hallucinates"],
+q:"Will the AI make mistakes? What happens when it can't answer?",
+a:"The AI answers only from approved information. If it doesn't know, it says so and offers to take a message or connect you with a person. It never invents prices or availability."},
+
+{id:"p1-aibookcrm", faq:false, k:["ai book appointments and update crm","can ai book appointments","ai updates my crm","ai check availability"],
+q:"Can the AI book appointments and update my CRM?",
+a:"Yes. It can check availability where the calendar allows, confirm details before booking, then create or update the contact, add tags and move the lead through the pipeline. I never claim a booking is made unless it's confirmed."},
+
+{id:"p1-smsreg", faq:false, k:["sms registration","messaging compliance","a2p registration","10dlc registration","sms legal registration"],
+q:"Does Samuel handle SMS registration and messaging compliance?",
+a:"Messaging rules and registration depend on each business. I can advise on what applies to you."},
+
+{id:"p1-reviewsproof", faq:false, k:["have client reviews","five-star reviews","reviews proof","upwork five star"],
+q:"Does Samuel have client reviews?",
+a:"Yes. I have five-star Upwork reviews from clients, shown word for word on the home page of samuelshodunke.com."},
+
+{id:"p1-whitelabelreal", faq:false, k:["white-label case study real","case study real client work","is the case study real","invented company case study"],
+q:"Is the white-label case study real client work?",
+a:"No. It is a self-directed portfolio simulation inspired by a real job requirement. The company and customers in it are invented, and it makes no claim about customer numbers, revenue or results. My website labels it clearly."},
+
+{id:"p1-contact", faq:false, k:["how do i get in touch","book a call with you","contact details","send you a brief"],
+q:"How do I get in touch or book a call?",
+a:"Use the Contact page at samuelshodunke.com to send a short brief, message me on WhatsApp at +234 708 311 4946, or email me at shodunkesamuel4@gmail.com. You can also book directly here: {{cal}}"},
+
+{id:"p1-replyspeed", faq:false, k:["how fast do you reply","when will you reply","reply speed","hear back from you"],
+q:"How fast does Samuel reply?",
+a:"I'll reply as soon as I can. Booking a call is faster than waiting on an email — you can see my free slots straight away: {{cal}}"},
+
+{id:"fallback", faq:false, k:[],
+q:"",
+a:"I'm not sure about that, and I don't want to guess. That one isn't in my approved answers, so the safest next step is a short call with me directly — book a time here: {{cal}} — or leave your name and email and I'll reply personally."},
+
+{id:"greet", faq:false, k:["hi","hello","hey","good morning","good afternoon","good evening","good day"],
+q:"",
+a:"Hello! I can answer questions about my CRM, automation and AI services, or help you book a time. What can I help you with?"},
+
+{id:"thanks", faq:false, k:["thanks","thank you","appreciate","cheers","great thanks"],
+q:"",
+a:"You're welcome. If you'd rather talk to me directly, {{cal}} shows my free slots, or {{email}} reaches me."}
 ];

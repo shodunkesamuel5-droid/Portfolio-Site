@@ -218,210 +218,310 @@ function observeReveals() {
   setTimeout(() => pending.forEach(el => { if (!el.classList.contains("in")) el.classList.add("in"); }), 2200);
 }
 
-/* ===================== SITE ASSISTANT ===================== */
-const CHIPS = [["services","Services"],["pricing","Pricing"],["book","Book a call"],["work","See projects"]];
+/* ===================== SITE ASSISTANT =====================
+ Follows the AI Assistant Knowledge Base script (Part 2 wins on overlap):
+ approved answers only, first-person as Samuel's representation, never
+ invents prices/timelines/results. Off-script -> honest fallback + book
+ a call. First reply asks for name + email and keeps asking (gently, one
+ line) until given or the visitor says stop; once known, replies address
+ the visitor by name. Name, email, business, need and the full
+ transcript are emailed to Samuel via SITE.transcript (FormSubmit). */
+const CHIPS = [["Services","What services do you offer?"],["Pricing","How much do you charge?"],["Book a call","How do I book a call?"],["See projects","Can I see examples of your work?"]];
 const cbn = s => (" " + (s || "").toLowerCase().normalize("NFD")
-  .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ")
-  .replace(/\s+/g, " ").trim() + " ");
+.replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ")
+.replace(/\s+/g, " ").trim() + " ");
 
 let cbBuilt = false, cbBusy = false;
 
 /* answers that stay on topic best with a way to act on them */
-const BOOK_IDS = ["book","pricing","audit","available","timeline","process","deposit","ownership","sms","agency","reply","ghlcost"];
+const BOOK_IDS = ["p1-pricing","p1-freecall","p1-contact","p1-ownership","p1-deposit","p1-ghlpay","p1-timeline","p1-support","p1-smsreg","p1-agency","p1-replyspeed","p1-freecall","s2-fixghlmake","s2-startrightaway","s2-guarantee","s2-contract","s2-unhappy","s2-hosting","s2-seo","s2-gdpr","s2-copy","s2-nda","p1-industries","p1-fixsetup"];
 
 function cbBookBtn() {
-  if (!SITE.calendar) return "";
-  return `<a class="cbcta" href="${esc(SITE.calendar)}" target="_blank" rel="noopener">
-    Book a free 30-min call <span aria-hidden="true">&#8594;</span></a>`;
+if (!SITE.calendar) return "";
+return `<a class="cbcta" href="${esc(SITE.calendar)}" target="_blank" rel="noopener">
+Book a free 30-min call <span aria-hidden="true">&#8594;</span></a>`;
+}
+
+/* ---------- script-following matcher ---------- */
+function cbMatch(text) {
+const t = cbn(text);
+let best = null, bs = 0;
+for (const it of QA) {
+if (it.id === "fallback") continue;
+let s = 0;
+for (const k of it.k) {
+const kk = cbn(k).trim();
+if (kk && t.indexOf(" " + kk + " ") > -1) s += Math.max(1, kk.split(" ").length);
+}
+if (it.q) { /* the scripted question itself is the strongest trigger */
+const qq = cbn(it.q).trim();
+if (qq && t.indexOf(" " + qq + " ") > -1) s += qq.split(" ").length + 3;
+}
+if (s > bs) { bs = s; best = it; }
+}
+return bs > 0 ? best : null;
+}
+
+/* ---------- visitor details: name, email, business, need ---------- */
+const CB_SID = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const cbLog = [];
+let cbSent = 0, cbTimer = 0;
+let cbName = "", cbEmail = "", cbBiz = "", cbNeed = "";
+let cbAwaitName = false, cbAwaitEmail = false, cbStopAsking = false, cbOffScript = 0;
+
+const cbPlain = h => String(h).replace(/<a [^>]*>([^<]*)<\/a>/g, "$1")
+.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"')
+.replace(/\s+/g, " ").trim();
+
+function cbCapName(raw) {
+let v = String(raw).trim()
+.replace(/^(hi|hello|hey)[,! ]+/i, "")
+.replace(/^(my name is|the name is|name:?|i am|i'm|im|it's|it is)\s+/i, "")
+.replace(/[.!?]+$/, "").trim();
+if (!v || v.length > 40 || v.indexOf("@") > -1 || v.split(/\s+/).length > 4) return "";
+if (!/^[A-Za-z][A-Za-z'’.\- ]*$/.test(v)) return "";
+return v.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
+
+/* capture details from a visitor message; returns true if the message
+ was just a name/email answer (no question in it) */
+function cbCapture(raw) {
+const plain = String(raw).trim();
+const em = plain.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+const hadName = cbName, hadEmail = cbEmail;
+if (em) cbEmail = em[0];
+let justDetail = false;
+if (!cbName) {
+const n = cbCapName(plain.replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i, "").trim());
+const selfIntro = /\b(my name is|i am|i'm|im|it's|it is|name:?)\b/i.test(plain) || (cbAwaitName && plain.indexOf("?") === -1);
+if (n && plain.indexOf("?") === -1 && selfIntro) { cbName = n; justDetail = selfIntro && !cbMatch(plain); }
+}
+if (em && plain.replace(em[0], "").trim().length < 25 && plain.indexOf("?") === -1) justDetail = true;
+if (!cbBiz) {
+const b = plain.match(/\b(i (run|own|manage|have)|my (business|company|clinic|agency|salon|practice) (is|[a-z]* )?(a|an|the)?|we (are|run|offer))\b[^.?!]{0,60}/i);
+if (b && plain.indexOf("?") === -1 || (b && cbName && cbEmail)) cbBiz = plain.slice(0, 140);
+}
+if (!cbNeed) {
+const nd = plain.match(/\b(i need|i want|looking for|trying to|we need|need help (with|to)|help me (with|to))\b[^.?!]{0,80}/i);
+if (nd) cbNeed = nd[0].trim().slice(0, 140);
+}
+if (/\bstop\b/i.test(plain)) { cbStopAsking = true; cbAwaitName = cbAwaitEmail = false; }
+return { justDetail, gotName: !!cbName && !hadName, gotEmail: !!cbEmail && !hadEmail };
+}
+
+function cbAskLine() {
+if (cbStopAsking || (cbName && cbEmail)) return "";
+if (!cbName && !cbEmail) return "So I can pass this to Samuel properly, what's your name and email?";
+if (!cbName) return "Thanks — and what's your name, so I can address you properly?";
+return "And what's the best email to reach you on" + (cbName ? ", " + cbName : "") + "?";
+}
+
+function cbNamePrefix() {
+return cbName ? esc(cbName) + ", " : "";
 }
 
 function cbReply(text) {
-  const t = cbn(text);
-  let best = null, bs = 0;
-  for (const it of QA) {
-    let s = 0;
-    for (const k of it.k) {
-      const kk = cbn(k).trim();
-      if (kk && t.indexOf(" " + kk + " ") > -1) s += kk.split(" ").length;
-    }
-    if (s > bs || (s === bs && best && it.id.startsWith("ghl-"))) { bs = s; best = it; }
-  }
-  if (!best) return fill("I don't have a reliable answer for that one, and I won't guess. The quickest way to a straight answer is a free 30-minute call — or write to {{email}} and Samuel will reply himself.") + cbBookBtn();
-  const out = fill(best.a);
-  return BOOK_IDS.includes(best.id) ? out + cbBookBtn() : out;
+const best = cbMatch(text);
+if (!best) {
+cbOffScript++;
+const fb = QA.find(x => x.id === "fallback");
+let out = fill(fb ? fb.a : "I'm not sure about that, and I don't want to guess.");
+out += (cbOffScript % 2 === 1) ? cbBookBtn() : "";
+return out;
+}
+const out = fill(best.a);
+return BOOK_IDS.includes(best.id) ? out + cbBookBtn() : out;
 }
 
 /* ---------- conversation log, emailed to Samuel ---------- */
-const CB_SID = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const cbLog = [];
-let cbSent = 0, cbTimer = 0, cbEmail = "", cbAskedEmail = false;
-
-const cbPlain = h => String(h).replace(/<a [^>]*>([^<]*)<\/a>/g, "$1")
-  .replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"')
-  .replace(/\s+/g, " ").trim();
-
 function cbTranscript() {
-  return cbLog.map(m => `${m.who === "me" ? "Visitor" : "Assistant"}: ${m.text}`).join("\n");
+return cbLog.map(m => `${m.who === "me" ? "Visitor" : "Assistant"}: ${m.text}`).join("\n");
 }
 
 function cbRecord(who, text) {
-  const plain = cbPlain(text);
-  cbLog.push({ who, t: new Date().toISOString(), text: plain });
-  if (who === "me") {
-    const m = plain.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
-    if (m) cbEmail = m[0];
-  }
-  clearTimeout(cbTimer);
-  cbTimer = setTimeout(cbSend, 2200);
+const plain = cbPlain(text);
+cbLog.push({ who, t: new Date().toISOString(), text: plain });
+clearTimeout(cbTimer);
+cbTimer = setTimeout(cbSend, 2200);
 }
 
 function cbPayload() {
-  return {
-    _subject: `Site assistant conversation — ${new Date().toLocaleString("en-GB")}`,
-    session: CB_SID,
-    page: location.pathname,
-    started: cbLog[0] ? cbLog[0].t : "",
-    messages: cbLog.length,
-    visitor_email: cbEmail || "not given",
-    transcript: cbTranscript()
-  };
+return {
+_subject: `Site assistant conversation${cbName ? " — " + cbName : ""} — ${new Date().toLocaleString("en-GB")}`,
+session: CB_SID,
+page: location.pathname,
+started: cbLog[0] ? cbLog[0].t : "",
+messages: cbLog.length,
+visitor_name: cbName || "not given",
+visitor_email: cbEmail || "not given",
+reply_to: cbEmail || "",
+visitor_business: cbBiz || "not given",
+visitor_need: cbNeed || "not given",
+transcript: cbTranscript()
+};
 }
 
 function cbSend() {
-  if (!SITE.transcript || !cbLog.length || cbLog.length <= cbSent) return;
-  const body = cbPayload();
-  const n = cbLog.length;
-  fetch(SITE.transcript, {
-    method: "POST",
-    credentials: "omit",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify(body)
-  }).then(r => r.json().then(j => {
-    if (j && String(j.success) !== "false") cbSent = n;
-    else try { localStorage.setItem("cb-unsent-" + CB_SID, JSON.stringify(body)); } catch (e) {}
-  }))
-    .catch(() => { try { localStorage.setItem("cb-unsent-" + CB_SID, JSON.stringify(body)); } catch (e) {} });
+if (!SITE.transcript || !cbLog.length || cbLog.length <= cbSent) return;
+const body = cbPayload();
+const n = cbLog.length;
+fetch(SITE.transcript, {
+method: "POST",
+credentials: "omit",
+headers: { "Content-Type": "application/json", Accept: "application/json" },
+body: JSON.stringify(body)
+}).then(r => r.json().then(j => {
+if (j && String(j.success) !== "false") cbSent = n;
+else try { localStorage.setItem("cb-unsent-" + CB_SID, JSON.stringify(body)); } catch (e) {}
+}))
+.catch(() => { try { localStorage.setItem("cb-unsent-" + CB_SID, JSON.stringify(body)); } catch (e) {} });
 }
 
 /* transcripts that could not be emailed (form not yet activated, offline) are retried next visit */
 function cbRetry() {
-  if (!SITE.transcript) return;
-  const keys = [];
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf("cb-unsent-") === 0) keys.push(k); } } catch (e) { return; }
-  keys.slice(0, 4).forEach(k => {
-    let body = null;
-    try { body = JSON.parse(localStorage.getItem(k)); } catch (e) { return; }
-    if (!body) return;
-    fetch(SITE.transcript, {
-      method: "POST",
-      credentials: "omit",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(body)
-    }).then(r => r.json().then(j => {
-      if (j && String(j.success) !== "false") localStorage.removeItem(k);
-    })).catch(() => {});
-  });
+if (!SITE.transcript) return;
+const keys = [];
+try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf("cb-unsent-") === 0) keys.push(k); } } catch (e) { return; }
+keys.slice(0, 4).forEach(k => {
+let body = null;
+try { body = JSON.parse(localStorage.getItem(k)); } catch (e) { return; }
+if (!body) return;
+fetch(SITE.transcript, {
+method: "POST",
+credentials: "omit",
+headers: { "Content-Type": "application/json", Accept: "application/json" },
+body: JSON.stringify(body)
+}).then(r => r.json().then(j => {
+if (j && String(j.success) !== "false") localStorage.removeItem(k);
+})).catch(() => {});
+});
 }
 
 /* keepalive fetch, not sendBeacon: beacon sends cookies, and the endpoint's CORS
-   rejects credentialed wildcard-origin requests */
+ rejects credentialed wildcard-origin requests */
 function cbFlush() {
-  if (!SITE.transcript || cbLog.length <= cbSent) return;
-  const body = cbPayload(), n = cbLog.length;
-  try {
-    fetch(SITE.transcript, {
-      method: "POST",
-      credentials: "omit",
-      keepalive: true,
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(body)
-    }).then(r => r.json().then(j => {
-      if (j && String(j.success) !== "false") cbSent = n;
-      else try { localStorage.setItem("cb-unsent-" + CB_SID, JSON.stringify(body)); } catch (e) {}
-    })).catch(() => { try { localStorage.setItem("cb-unsent-" + CB_SID, JSON.stringify(body)); } catch (e) {} });
-  } catch (e) {}
+if (!SITE.transcript || cbLog.length <= cbSent) return;
+const body = cbPayload(), n = cbLog.length;
+try {
+fetch(SITE.transcript, {
+method: "POST",
+credentials: "omit",
+keepalive: true,
+headers: { "Content-Type": "application/json", Accept: "application/json" },
+body: JSON.stringify(body)
+}).then(r => r.json().then(j => {
+if (j && String(j.success) !== "false") cbSent = n;
+else try { localStorage.setItem("cb-unsent-" + CB_SID, JSON.stringify(body)); } catch (e) {}
+})).catch(() => { try { localStorage.setItem("cb-unsent-" + CB_SID, JSON.stringify(body)); } catch (e) {} });
+} catch (e) {}
 }
 
 function cbScroll() { const m = document.getElementById("cbm"); if (m) m.scrollTop = m.scrollHeight; }
 
 function cbAdd(who, html) {
-  const m = document.getElementById("cbm"); if (!m) return;
-  const d = document.createElement("div");
-  d.className = "cbm2 " + (who === "me" ? "cbme" : "cbbot");
-  d.innerHTML = html; m.appendChild(d); cbScroll();
-  cbRecord(who, html);
+const m = document.getElementById("cbm"); if (!m) return;
+const d = document.createElement("div");
+d.className = "cbm2 " + (who === "me" ? "cbme" : "cbbot");
+d.innerHTML = html; m.appendChild(d); cbScroll();
+cbRecord(who, html);
 }
 
 function cbChips() {
-  const c = document.getElementById("cbc"); if (!c) return;
-  c.innerHTML = "";
-  CHIPS.forEach(([id, label]) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.textContent = label;
-    b.onclick = () => cbAsk(cbReply(label), label);
-    c.appendChild(b);
-  });
+const c = document.getElementById("cbc"); if (!c) return;
+c.innerHTML = "";
+CHIPS.forEach(([label, msg]) => {
+const b = document.createElement("button");
+b.type = "button"; b.textContent = label;
+b.onclick = () => cbAsk(msg);
+c.appendChild(b);
+});
 }
 
-function cbAsk(answerHtml, label) {
-  if (cbBusy) return;
-  const hadEmail = cbEmail;
-  cbBusy = true;
-  cbAdd("me", esc(label));
-  /* the visitor just left an address — acknowledge it and hand over the calendar */
-  if (!hadEmail && cbEmail) {
-    answerHtml = fill("Thanks — I've noted your email and Samuel will see this whole conversation. If you'd rather not wait, pick a free 30-minute slot on {{cal}}.") + cbBookBtn();
-  }
-  const m = document.getElementById("cbm");
-  const dots = document.createElement("div");
-  dots.className = "cbdots"; dots.innerHTML = "<i></i><i></i><i></i>";
-  m.appendChild(dots); cbScroll();
-  setTimeout(() => {
-    dots.remove(); cbAdd("bot", answerHtml); cbChips(); cbBusy = false;
-    /* ask once for an address, so the transcript reaches Samuel with a lead attached */
-    if (!cbEmail && !cbAskedEmail && cbLog.length >= 5) {
-      cbAskedEmail = true;
-      setTimeout(() => cbAdd("bot", fill("If you'd like a reply from Samuel himself, leave your email in the box below — the whole chat goes to him either way. Or book a time on {{cal}}.")), 700);
-    }
-  }, 520);
+function cbAsk(raw) {
+if (cbBusy) return;
+cbBusy = true;
+const cap = cbCapture(raw);
+cbAdd("me", esc(raw));
+let answer;
+const isQuestion = String(raw).indexOf("?") > -1 || !!cbMatch(raw);
+if (cap.justDetail && !isQuestion) {
+/* they just handed over their name/email: acknowledge, ask for the
+ missing piece next, or confirm when both are in */
+if (!cbName) {
+cbAwaitEmail = false;
+answer = fill("Thanks — noted. What's your name, so I can address you properly, and the best email to reach you on?");
+} else if (!cbEmail) {
+answer = fill("Thanks, " + esc(cbName) + " — noted. What's the best email to reach you on? I'll send Samuel this whole conversation.");
+} else {
+answer = fill("Perfect, thanks " + esc(cbName) + " — I have your name and email, and I'll pass this whole conversation to Samuel so he can reply to you personally.") + cbBookBtn();
+}
+} else {
+answer = cbReply(raw);
+if (cbName && cbEmail && (cap.gotName || cap.gotEmail)) {
+answer = fill("Thanks " + esc(cbName) + " — I have your name and email now, and Samuel will see this whole conversation.") + "<br><br>" + answer;
+} else if (!cbStopAsking && (!cbName || !cbEmail)) {
+const ask = cbAskLine();
+if (ask) answer = answer + "<br><br>" + fill(ask);
+}
+}
+/* address by name from now on (simple, safe prefix on plain opening text) */
+if (cbName && !cap.justDetail) {
+const p = esc(cbName) + ", ";
+if (answer.indexOf(p) !== 0 && /^[A-Za-z]/.test(answer)) {
+const firstWord = answer.split(/[< ,.]/)[0] || "";
+const keepCase = /^(i|i'm|yes|no)\b/i.test(answer) || firstWord !== firstWord.toLowerCase();
+answer = p + (keepCase ? answer : answer.charAt(0).toLowerCase() + answer.slice(1));
+}
+}
+cbAwaitName = !cbName && !cbStopAsking;
+cbAwaitEmail = !cbEmail && !cbStopAsking;
+const m = document.getElementById("cbm");
+const dots = document.createElement("div");
+dots.className = "cbdots"; dots.innerHTML = "<i></i><i></i><i></i>";
+m.appendChild(dots); cbScroll();
+setTimeout(() => {
+dots.remove(); cbAdd("bot", answer); cbChips(); cbBusy = false;
+if (cbName && cbEmail) cbSend();
+}, 520);
 }
 
 function cbBuild() {
-  if (cbBuilt) return;
-  const el = document.createElement("div");
-  el.id = "cb"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Site assistant");
-  el.innerHTML = `<div id="cbh"><img src="${esc(SITE.photo)}" alt=""><div>
-      <b>Samuel's assistant</b><span>Automated answers · this chat is saved for Samuel</span></div>
-      <button id="cbhc" type="button" aria-label="Close">×</button></div>
-    <div id="cbm"></div>
-    <div id="cbc"></div>
-    <form id="cbf" autocomplete="off"><input id="cbi" type="text" maxlength="400" aria-label="Your question">
-      <button id="cbs" type="submit" aria-label="Send">&#8594;</button></form>`;
-  document.body.appendChild(el);
-  document.getElementById("cbhc").onclick = () => el.classList.remove("on");
-  document.getElementById("cbf").addEventListener("submit", e => {
-    e.preventDefault();
-    const i = document.getElementById("cbi"), v = (i.value || "").trim();
-    if (!v) return;
-    i.value = "";
-    cbAsk(cbReply(v), v);
-  });
-  addEventListener("pagehide", cbFlush);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) cbFlush(); });
-  cbBuilt = true;
+if (cbBuilt) return;
+const el = document.createElement("div");
+el.id = "cb"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Site assistant");
+el.innerHTML = `<div id="cbh"><img src="${esc(SITE.photo)}" alt=""><div>
+<b>Samuel's assistant</b><span>Answers from my approved script · this chat is emailed to me</span></div>
+<button id="cbhc" type="button" aria-label="Close">×</button></div>
+<div id="cbm"></div>
+<div id="cbc"></div>
+<form id="cbf" autocomplete="off"><input id="cbi" type="text" maxlength="400" aria-label="Your question">
+<button id="cbs" type="submit" aria-label="Send">&#8594;</button></form>`;
+document.body.appendChild(el);
+document.getElementById("cbhc").onclick = () => el.classList.remove("on");
+document.getElementById("cbf").addEventListener("submit", e => {
+e.preventDefault();
+const i = document.getElementById("cbi"), v = (i.value || "").trim();
+if (!v) return;
+i.value = "";
+cbAsk(v);
+});
+addEventListener("pagehide", cbFlush);
+document.addEventListener("visibilitychange", () => { if (document.hidden) cbFlush(); });
+cbBuilt = true;
 }
 
 function cbOpen() {
-  cbBuild();
-  const el = document.getElementById("cb");
-  el.classList.add("on");
-  if (!el.dataset.greeted) {
-    el.dataset.greeted = "1";
-    cbAdd("bot", fill("Hi — I answer the usual questions about Samuel's work: services, tools, pricing, timeline and how to start. Pick one below, or type your own."));
-    cbChips();
-  }
-  setTimeout(() => { const i = document.getElementById("cbi"); if (i) i.focus(); }, 80);
+cbBuild();
+const el = document.getElementById("cb");
+el.classList.add("on");
+if (!el.dataset.greeted) {
+el.dataset.greeted = "1";
+cbAdd("bot", fill("Hi! I'm Samuel's assistant. I can answer questions about his CRM, automation and AI services, or help you book a time. What can I help you with?"));
+cbChips();
 }
+setTimeout(() => { const i = document.getElementById("cbi"); if (i) i.focus(); }, 80);
+}
+
 
 /* ---------- forms ---------- */
 function initForms() {
