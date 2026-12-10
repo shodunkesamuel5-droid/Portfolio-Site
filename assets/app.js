@@ -424,6 +424,7 @@ function cbOpen() {
 
 /* ---------- forms ---------- */
 function initForms() {
+if (window.__formsBound) return; window.__formsBound = true;
   /* posts to the same endpoint the assistant uses; if it is not reachable the
      visitor's mail client opens with the message already filled in */
   function postLead(fields, done, fallback) {
@@ -434,7 +435,7 @@ function initForms() {
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(fields)
     }).then(r => r.json().then(j => {
-      if (j && String(j.success) !== "false") done(); else fallback();
+      if (r.ok && (!j || String(j.success) !== "false")) done(); else fallback();
     })).catch(fallback);
   }
 
@@ -445,7 +446,7 @@ function initForms() {
   const brief = $("#briefForm");
   if (brief) brief.addEventListener("submit", e => {
     e.preventDefault();
-    const d = new FormData(brief);
+    const d = new FormData(brief); const okEl = $("#briefOk"); const btn = brief.querySelector('button[type="submit"]'); const fail = msg => { if (okEl) { okEl.innerHTML = msg; okEl.classList.add("on"); } if (btn) { btn.disabled = false; btn.textContent = "Send it to Samuel"; } }; if (!String(d.get("name") || "").trim()) return fail("Please add your name so I know who to reply to."); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(d.get("email") || "").trim())) return fail("Please add a valid email address — that's where Samuel replies."); if (btn) { btn.disabled = true; btn.textContent = "Sending…"; } if (okEl) { okEl.innerHTML = "Sending your message to Samuel…"; okEl.classList.add("on"); }
     const subject = `Project enquiry — ${d.get("need") || "not sure yet"}`;
     const body = [
       `Name: ${d.get("name") || ""}`,
@@ -464,9 +465,9 @@ function initForms() {
       source: location.pathname
     }, () => {
       const ok = $("#briefOk");
-      ok.innerHTML = `Thanks — the brief has been saved and sent to Samuel. He replies personally; you can also <a href="${esc(SITE.calendar || "contact.html#book")}" target="_blank" rel="noopener" style="color:var(--tealink);font-weight:600;text-decoration:underline">pick a time now</a>.`;
+      ok.innerHTML = `Your message has been sent to Samuel's inbox — he'll read it and reach out to you shortly. Want a faster answer? <a href="${esc(SITE.calendar || "contact.html#book")}" target="_blank" rel="noopener">Book a free 30-minute call</a>.`; if (btn) { btn.disabled = false; btn.textContent = "Sent ✓"; } brief.reset();
       ok.classList.add("on");
-    }, () => { mailto(subject, body); $("#briefOk").classList.add("on"); });
+    }, () => { fail(`The direct send didn't go through — your email app is opening with your message filled in. If it doesn't, write to <a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>.`); mailto(subject, body); });
   });
 
   const grab = $("#grabForm");
@@ -538,7 +539,8 @@ function initChrome() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  buildMarquee("mq1t", TOOLS_A);
+  try { initForms(); } catch (e) {}
+buildMarquee("mq1t", TOOLS_A);
   buildMarquee("mq2t", TOOLS_B);
   renderFixes(); renderFilters(); renderWork("all"); renderProject(); renderWho();
   renderProcess(); renderAbout(); renderReviews(); renderFAQ();
