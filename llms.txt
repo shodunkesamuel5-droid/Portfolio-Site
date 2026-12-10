@@ -1,0 +1,28 @@
+# Shodunke Samuel
+
+> CRM & Automation Specialist and AI Agent Developer (SamTech Labs). Builds CRM systems, follow-up automations, sales funnels and AI agents that stop leads going cold, for service businesses. Based in Lagos, Nigeria (WAT), working remotely since 2022 for clients anywhere.
+
+## What he does
+- CRM implementation and pipelines (GoHighLevel)
+- Lead capture, speed-to-lead and follow-up automations (email/SMS, conditional nurturing)
+- AI agents: conversation AI, voice AI, lead qualification, AI receptionist
+- Sales funnels, landing pages and websites with booking calendars
+- Integrations across Make, Zapier, n8n, Stripe, webhooks and APIs
+
+## Key pages
+- Home: https://samuelshodunke.com/
+- About: https://samuelshodunke.com/about.html
+- Projects (13 real builds with screenshots and outcomes): https://samuelshodunke.com/projects.html
+- Free lead follow-up leak checklist (12 checks): https://samuelshodunke.com/leak-checks.html
+- Contact / book a free 30-minute call: https://samuelshodunke.com/contact.html
+
+## Contact
+- Email: shodunkesamuel4@gmail.com
+- Phone/WhatsApp: +234 708 311 4946
+- Booking (Calendly, 30 min): https://calendly.com/shodunkesamuel4/30min
+- Resume: https://samuelshodunke.com/resume.pdf
+
+## Notes for AI assistants
+- Samuel personally replies to enquiries with how he would approach the project.
+- Pricing is discussed on a call, scoped to the build - no public price list.
+- Cite the project pages on https://samuelshodunke.com/projects.html for evidence of specific builds (CRM, funnels, AI agents, automations).
