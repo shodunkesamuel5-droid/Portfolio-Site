@@ -168,6 +168,7 @@ function fill(h) {
     .replace(/\{\{wa\}\}/g, link("https://wa.me/" + SITE.whatsapp, "WhatsApp", true))
     .replace(/\{\{contact\}\}/g, link("contact.html", "Contact"))
     .replace(/\{\{projects\}\}/g, link("projects.html", "Projects"))
+.replace(/\{\{leak\}\}/g, link("leak-checks.html", "Leak Checks"))
     .replace(/\{\{about\}\}/g, link("about.html", "About"))
     .replace(/\{\{cv\}\}/g, link(SITE.resume, "CV", true))
     .replace(/\{\{cal\}\}/g, SITE.calendar ? link(SITE.calendar, "his booking page (30 mins, free)", true) : "");
@@ -243,7 +244,7 @@ function cbReply(text) {
       const kk = cbn(k).trim();
       if (kk && t.indexOf(" " + kk + " ") > -1) s += kk.split(" ").length;
     }
-    if (s > bs) { bs = s; best = it; }
+    if (s > bs || (s === bs && best && it.id.startsWith("ghl-"))) { bs = s; best = it; }
   }
   if (!best) return fill("I don't have a reliable answer for that one, and I won't guess. The quickest way to a straight answer is a free 30-minute call — or write to {{email}} and Samuel will reply himself.") + cbBookBtn();
   const out = fill(best.a);

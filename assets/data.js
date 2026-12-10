@@ -293,7 +293,67 @@ const QA = [
    q:"",
    a:"I'm an automated assistant built into this site — not Samuel, and not a live chat. I answer only from information on this site, and anything I miss is better sent straight to {{email}}."},
 
-  {id:"greet", faq:false, k:["hi","hello","hey","good morning","good afternoon","good evening"],
+  {id:"ghl-pipeline", faq:false, k:["pipeline setup","pipeline stages","crm pipeline","sales pipeline","opportunity stages","move opportunities"],
+ q:"",
+ a:"Pipelines are set up around how the business actually sells — stages that match the real process rather than a generic template, automatic movement on actions like booking or form submission, and clear next-step actions at each stage. The coaching onboarding and white-label case studies on the {{projects}} page show examples."},
+
+{id:"ghl-workflows", faq:false, k:["workflow","workflows","automation setup","build a workflow","workflow automation","triggers and actions"],
+ q:"",
+ a:"Workflows are built with proper triggers, timed delays and conditional branching — the email follow-up build on the {{projects}} page uses reply-based paths with separate follow-up or alert routes depending on what the contact does. Each one is tested before handover."},
+
+{id:"ghl-speedtolead", faq:false, k:["speed to lead","speed-to-lead","instant follow up","follow up immediately","lead response time","new lead notification"],
+ q:"",
+ a:"Speed-to-lead is one of the core patterns: a new lead gets an immediate email/SMS and an internal notification so nobody has to watch the inbox. The {{leak}} checklist on this site walks through the 12 checks for where follow-up usually leaks."},
+
+{id:"ghl-email-sms", faq:false, k:["email sequence","sms sequence","email follow up","text message follow up","drip campaign","nurture sequence","email automation"],
+ q:"",
+ a:"Email and SMS follow-up sequences use timed delays and conditional logic — contacts are checked against conditions after a wait, then routed to the next message or an internal alert. The conditional nurturing workflow on the {{projects}} page is a worked example."},
+
+{id:"ghl-calendar", faq:false, k:["booking calendar","calendar booking","appointment booking","event type","round robin","scheduling link"],
+ q:"",
+ a:"Booking calendars are set up with the right event types, durations and availability — the dermatology clinic page on the {{projects}} page embeds one directly in the offer page so consultations can be booked without leaving it."},
+
+{id:"ghl-forms", faq:false, k:["popup form","lead form","form setup","multi-step form","survey form","form fields"],
+ q:"",
+ a:"Forms are built to collect only what's needed for the next step — name, contact details, and qualifying answers — and wired into the workflow so the lead is contacted quickly. The dermatology page shows a popup form opened from the offer buttons."},
+
+{id:"ghl-funnels", faq:false, k:["funnel build","funnel page","landing page","sales funnel","funnel steps","offer page"],
+ q:"",
+ a:"Funnel and landing pages are built with a clear offer, a single call-to-action and the capture/booking step built in — see the dermatology offer page and the roofing and eye-care clinic sites on the {{projects}} page."},
+
+{id:"ghl-conversation-ai", faq:false, k:["conversation ai","chat widget","ai chat","website chat","chatbot setup","ai reply"],
+ q:"",
+ a:"Conversation AI is configured to answer from the business's own information, qualify leads, and hand off to a person when it should. The HVAC lead-qualification agent and the website FAQ agent on the {{projects}} page are real examples currently in use."},
+
+{id:"ghl-voice-ai", faq:false, k:["voice ai","ai voice","voice agent","ai phone","call answering","ai receptionist"],
+ q:"",
+ a:"Voice AI handles calls like failed leads: it greets the caller, qualifies the enquiry, books the appointment and follows up. That pattern is part of the AI builds documented on the {{projects}} page."},
+
+{id:"ghl-missed-call", faq:false, k:["missed call","missed calls","text back","call text back","auto text","no answer"],
+ q:"",
+ a:"Missed calls get an automatic text back with a booking link, so a missed call becomes a booked appointment instead of a lost lead. It's one of the follow-up patterns covered in the {{leak}} checklist."},
+
+{id:"ghl-reviews", faq:false, k:["review request","google reviews","reputation","review automation","ask for review"],
+ q:"",
+ a:"Reviews are requested automatically at the right moment — after a completed job — with the request timed into the workflow rather than left to someone's memory. Review requests are part of the follow-up patterns on this site's {{leak}} checklist."},
+
+{id:"ghl-reminders", faq:false, k:["appointment reminder","reminder email","reminder sms","no-show","reduce no shows","booking reminder"],
+ q:"",
+ a:"Appointment reminders are sent automatically before the booking, with the follow-up sequence continuing afterwards if the appointment doesn't happen. The exact timing is agreed per project — book a call on {{cal}} to scope it."},
+
+{id:"ghl-onboarding", faq:false, k:["client onboarding","onboarding system","new client setup","welcome sequence","intake"],
+ q:"",
+ a:"Client onboarding systems automate the first steps — forms, welcome messages, internal notifications and pipeline creation — so a new client is set up consistently every time. The coaching onboarding system on the {{projects}} page is a documented example."},
+
+{id:"ghl-snapshot-setup", faq:false, k:["snapshot","snapshot setup","replicate setup","copy setup","template setup","clone system"],
+ q:"",
+ a:"A snapshot is a saved copy of a setup — pipelines, workflows, forms and settings — that can be applied to another account to replicate it quickly. Whether that suits a project is confirmed on the call: {{cal}}."},
+
+{id:"ghl-fix-workflows", faq:false, k:["fix my workflow","workflow broken","automation not working","troubleshoot workflow","workflow errors","stuck automation"],
+ q:"",
+ a:"Yes — fixing is a regular part of the work. Broken workflows are troubleshot, tested, and confirmed working before handover; several client reviews on this site describe exactly that. Send the details via the {{contact}} page or book a call on {{cal}}."},
+
+{id:"greet", faq:false, k:["hi","hello","hey","good morning","good afternoon","good evening"],
    q:"",
    a:"Hello! Ask me about Samuel's services, tools, pricing, timelines or how to start — or book a call straight away on {{cal}}."},
 
