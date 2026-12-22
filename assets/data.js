@@ -159,7 +159,7 @@ const FACTS = [
   ["Experience","4 years, since 2022"],
   ["Location","Lagos, Nigeria (remote)"],
   ["Education","B.Sc. Computer Science, University of Ibadan (2023)"],
-  ["Languages","English · site also in French & Spanish"],
+  ["Languages","English · French, German & Spanish (conversational)"],
   ["Status","Open to remote projects"]
 ];
 
@@ -395,11 +395,11 @@ a:"On my home page, where my Upwork reviews are shown word for word."},
 
 {id:"s2-botidentity", faq:false, k:["are you a real person","are you a bot","who am i talking to","are you samuel","you a robot","am i talking to a bot"],
 q:"Are you a real person or a bot?",
-a:"I'm Samuel's AI assistant, built to represent him here and not Samuel himself live in chat. I answer his approved questions, and I can pass your message to him or help you book a time."},
+a:"I'm Samuel's AI assistant, built to represent Samuel here — I'm not Samuel himself live in chat. I answer Samuel's approved questions, and I can pass your message to Samuel or help you book a time."},
 
 {id:"s2-human", faq:false, k:["speak to a human","talk to a person","real person please","connect me to samuel","talk to someone real"],
 q:"Can I speak to a human?",
-a:"Yes. I can take your name and contact details so Samuel can reply personally, or you can book a call on the Contact page or message him on WhatsApp."},
+a:"Yes. I can take your name and contact details so Samuel can reply personally, or you can book a call on the Contact page or message Samuel on WhatsApp."},
 
 {id:"s2-customapp", faq:false, k:["custom apps","custom software","build an app","mobile app development","custom development"],
 q:"Do you build custom apps or software?",
@@ -407,7 +407,7 @@ a:"My focus is CRM, automation, AI agents and websites. For custom software, ple
 
 {id:"s2-training", faq:false, k:["offer training","offer courses","teach me","mentor me","training courses","learn gohighlevel"],
 q:"Do you offer training or courses?",
-a:"I don't have information on that here. I can pass your question to Samuel."},
+a:"I don't have information on training or courses here. Leave your name and email, or book a call, and Samuel can confirm what's available."},
 
 {id:"p1-who", faq:true, k:["who are you and what do you do","what do you do","introduce yourself","about samuel","tell me about yourself"],
 q:"Who are you and what do you do?",
